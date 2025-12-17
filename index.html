@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>iPAS Trainer — Full Screen (EN/मराठी)</title>
+  <style>
+    :root{
+      --bg:#f6f8fc;
+      --paper:#ffffff;
+      --ink:#101828;
+      --muted:#667085;
+
+      --border:#e5eaf2;
+      --shadow: 0 14px 40px rgba(16,24,40,.10);
+      --shadow2: 0 8px 22px rgba(16,24,40,.08);
+
+      --primary:#0b5fff;
+      --primarySoft: rgba(11,95,255,.10);
+
+      --ra:#0ea5e9;    /* RA/SA */
+      --adpo:#6366f1;  /* ADPO */
+      --dpo:#f59e0b;   /* DPO */
+      --col:#16a34a;   /* Collector */
+      --ia:#10b981;    /* IA */
+
+      --r: 16px;
+    }
+
+    *{box-sizing:border-box}
+    html, body{height:100%; width:100%; margin:0}
+    body{
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--ink);
+      background:
+        radial-gradient(1200px 600px at 8% -10%, #e8f3ff 0%, transparent 55%),
+        radial-gradient(1000px 500px at 92% 0%, #f3e8ff 0%, transparent 60%),
+        radial-gradient(1100px 650px at 45% 120%, #eafff6 0%, transparent 55%),
+        var(--bg);
+      overflow:hidden; /* full screen app */
+    }
+
+    /* Layout */
+    .app{
+      height:100vh;
+      width:100vw;
+      display:grid;
+      grid-template-columns: 340px 1fr;
+    }
+
+    /* Sidebar */
+    .sidebar{
+      border-right:1px solid var(--border);
+      background: rgba(255,255,255,.70);
+      backdrop-filter: blur(10px);
+      padding: 14px 14px 12px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      overflow:hidden;
+    }
+
+    .brand{
+      display:flex; gap:12px; align-items:center;
+      padding: 12px;
+      border:1px solid var(--border);
+      border-radius: var(--r);
+      background: rgba(255,255,255,.85);
+      box-shadow: var(--shadow2);
+    }
+    .logo{
+      width:44px; height:44px; border-radius: 16px;
+      background: conic-gradient(from 220deg, #38bdf8, #a78bfa, #34d399, #38bdf8);
+      border:1px solid rgba(16,24,40,.06);
+      box-shadow: 0 10px 22px rgba(16,24,40,.08);
+      flex:0 0 auto;
+    }
+    .brand h1{margin:0; font-size:14px; letter-spacing:.2px;}
+    .brand p{margin:4px 0 0; font-size:12px; color:var(--muted); line-height:1.35}
+
+    .controls{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      padding: 10px 12px;
+      border:1px solid var(--border);
+      border-radius: var(--r);
+      background: rgba(255,255,255,.85);
+      box-shadow: 0 1px 0 rgba(16,24,40,.03);
+    }
+    .controls select, .controls input{
+      font-size:12px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border:1px solid var(--border);
+      background: var(--paper);
+      outline:none;
+      width: 100%;
+    }
+    .controls .lang{
+      width: 120px;
+    }
+
+    .searchBox{
+      display:flex;
+      gap:10px;
+      padding: 10px 12px;
+      border:1px solid var(--border);
+      border-radius: var(--r);
+      background: rgba(255,255,255,.85);
+    }
+    .searchBox input{
+      width:100%;
+      border:1px solid var(--border);
+      background: var(--paper);
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-size:12px;
+      outline:none;
+    }
+    .btn{
+      cursor:pointer;
+      border-radius: 12px;
+      border:1px solid rgba(11,95,255,.20);
+      background: var(--primary);
+      color:#fff;
+      padding: 9px 10px;
+      font-size:12px;
+      white-space:nowrap;
+    }
+    .btn:hover{filter:brightness(.97)}
+
+    .flowList{
+      overflow:auto;
+      padding-right: 4px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .flowItem{
+      padding: 12px 12px;
+      border-radius: var(--r);
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.85);
+      box-shadow: 0 1px 0 rgba(16,24,40,.03);
+      cursor:pointer;
+      transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+    }
+    .flowItem:hover{
+      transform: translateY(-1px);
+      box-shadow: var(--shadow2);
+      border-color: rgba(16,24,40,.10);
+    }
+    .flowItem.active{
+      border-color: rgba(11,95,255,.25);
+      box-shadow: 0 10px 26px rgba(11,95,255,.10);
+      background: linear-gradient(180deg, rgba(11,95,255,.08), rgba(255,255,255,.92));
+    }
+    .flowItem h3{
+      margin:0;
+      font-size:13px;
+      letter-spacing:.2px;
+      line-height:1.25;
+    }
+    .flowItem p{
+      margin:6px 0 0;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.35;
+    }
+
+    /* Main */
+    .main{
+      height:100vh;
+      width:100%;
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+    }
+
+    .topbar{
+      padding: 14px 16px;
+      border-bottom:1px solid var(--border);
+      background: rgba(255,255,255,.70);
+      backdrop-filter: blur(10px);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+
+    .titleBlock h2{
+      margin:0;
+      font-size: 15px;
+      letter-spacing:.2px;
+    }
+    .titleBlock p{
+      margin:6px 0 0;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.4;
+      max-width: 900px;
+    }
+
+    .legend{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+      justify-content:flex-end;
+    }
+    .chip{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.90);
+      font-size:12px;
+      color:var(--muted);
+    }
+    .dot{ width:10px; height:10px; border-radius:999px; }
+    .d-ra{background:var(--ra)}
+    .d-adpo{background:var(--adpo)}
+    .d-dpo{background:var(--dpo)}
+    .d-col{background:var(--col)}
+    .d-ia{background:var(--ia)}
+
+    .content{
+      flex:1;
+      display:grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap:14px;
+      padding: 14px;
+      overflow:hidden;
+    }
+
+    /* Timeline panel */
+    .panel{
+      border:1px solid var(--border);
+      border-radius: 18px;
+      background: rgba(255,255,255,.78);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      min-width: 0;
+    }
+
+    .panelHead{
+      padding: 12px 14px;
+      border-bottom:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(246,248,252,.92), rgba(246,248,252,.60));
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .panelHead b{font-size:13px}
+    .panelHead span{font-size:12px; color:var(--muted)}
+
+    .timeline{
+      position:relative;
+      padding: 14px 14px 18px;
+      overflow:auto;
+      flex:1;
+    }
+    .line{
+      position:absolute;
+      left: 26px;
+      top: 14px;
+      bottom: 14px;
+      width: 2px;
+      background: rgba(148,163,184,.35);
+      border-radius: 999px;
+    }
+
+    .step{
+      position:relative;
+      margin: 0 0 12px 0;
+      padding-left: 42px;
+    }
+
+    .node{
+      border:1px solid var(--border);
+      border-radius: 16px;
+      background: var(--paper);
+      padding: 12px 12px 11px;
+      box-shadow: var(--shadow2);
+      cursor:pointer;
+      transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease, opacity .12s ease;
+    }
+    .node:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 14px 28px rgba(16,24,40,.10);
+      border-color: rgba(16,24,40,.10);
+    }
+    .node.dim{ opacity:.22; }
+    .node.active{
+      outline: 2px solid rgba(11,95,255,.25);
+      outline-offset: 2px;
+      background: linear-gradient(180deg, var(--primarySoft), #fff);
+    }
+
+    .dotPin{
+      position:absolute;
+      left: 19px;
+      top: 16px;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 4px rgba(148,163,184,.18);
+      background: #94a3b8;
+      z-index:2;
+    }
+    .role-ra  .dotPin{ background: var(--ra); }
+    .role-adpo .dotPin{ background: var(--adpo); }
+    .role-dpo .dotPin{ background: var(--dpo); }
+    .role-col .dotPin{ background: var(--col); }
+    .role-ia  .dotPin{ background: var(--ia); }
+
+    .nodeTop{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .node h3{
+      margin:0;
+      font-size:13px;
+      letter-spacing:.2px;
+      line-height:1.25;
+    }
+    .node small{
+      display:block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .badge{
+      font-size:11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border:1px solid var(--border);
+      background: rgba(246,248,252,.90);
+      color:#334155;
+      white-space:nowrap;
+    }
+
+    /* Details panel */
+    .details{
+      padding: 12px 14px 14px;
+      overflow:auto;
+      flex:1;
+    }
+    .kTitle{
+      margin:0;
+      font-size: 14px;
+      letter-spacing:.2px;
+    }
+    .kSub{
+      margin:8px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .rolePill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.90);
+      margin-top: 10px;
+      font-size:12px;
+      color: #334155;
+    }
+    .rolePill .dot{ width:10px; height:10px; border-radius:999px; }
+    .ul{
+      margin: 12px 0 0;
+      padding-left: 18px;
+      line-height: 1.55;
+      font-size: 13px;
+    }
+    .ul li{ margin: 6px 0; }
+
+    .hint{
+      margin-top: 12px;
+      font-size:12px;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: 14px;
+      border:1px dashed rgba(148,163,184,.55);
+      background: rgba(246,248,252,.75);
+    }
+  </style>
+</head>
+
+<body>
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <h1 id="appTitle">iPAS Trainer</h1>
+        <p id="appSub">Flow-wise training: Tapal → Proposal → ECL → AA → Fund Release → Execution</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <select class="lang" id="langSel" aria-label="Language">
+        <option value="en">English</option>
+        <option value="mr">मराठी</option>
+      </select>
+      <div style="flex:1"></div>
+    </div>
+
+    <div class="searchBox">
+      <input id="search" placeholder="Search steps..." />
+      <button class="btn" id="resetBtn">Reset</button>
+    </div>
+
+    <div class="flowList" id="flowList"></div>
+  </aside>
+
+  <!-- Main -->
+  <section class="main">
+    <div class="topbar">
+      <div class="titleBlock">
+        <h2 id="flowTitle">—</h2>
+        <p id="flowDesc">—</p>
+      </div>
+
+      <div class="legend">
+        <span class="chip"><span class="dot d-ra"></span><span id="legRA">RA/SA</span></span>
+        <span class="chip"><span class="dot d-adpo"></span><span id="legADPO">ADPO</span></span>
+        <span class="chip"><span class="dot d-dpo"></span><span id="legDPO">DPO</span></span>
+        <span class="chip"><span class="dot d-col"></span><span id="legCOL">Collector</span></span>
+        <span class="chip"><span class="dot d-ia"></span><span id="legIA">IA/HOD</span></span>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- Timeline -->
+      <div class="panel">
+        <div class="panelHead">
+          <b id="timelineHead">Flow steps</b>
+          <span id="timelineSub">Click a step to view training instructions</span>
+        </div>
+        <div class="timeline" id="timeline">
+          <div class="line"></div>
+          <div id="stepList"></div>
+        </div>
+      </div>
+
+      <!-- Details -->
+      <div class="panel">
+        <div class="panelHead">
+          <b id="detailsHead">Details</b>
+          <span id="detailsSub">Training points</span>
+        </div>
+        <div class="details">
+          <h3 class="kTitle" id="dTitle">Select a step</h3>
+          <div class="kSub" id="dDesc">Click a step from the left to see instructions.</div>
+
+          <div class="rolePill" id="dRolePill" style="display:none">
+            <span class="dot" id="dRoleDot"></span>
+            <span id="dRoleText"></span>
+          </div>
+
+          <ol class="ul" id="dSteps"></ol>
+
+          <div class="hint" id="hintBox">
+            Tip: Use search to find “ECL”, “Administrative Approval / प्रशासकीय मान्यता”, “Fund Release / निधी वितरण”, etc.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</div>
+
+<script>
+/* -------------------------
+   Language + Role dictionary
+-------------------------- */
+let LANG = "en";
+
+const ROLE = {
+  ra:  { en: "RA/SA", mr: "RA/SA (सहाय्यक संशोधन अधिकारी / सांख्यिकी सहाय्यक)" },
+  adpo:{ en: "ADPO",  mr: "सहाय्यक जिल्हा नियोजन अधिकारी (ADPO)" },
+  dpo: { en: "DPO",   mr: "जिल्हा नियोजन अधिकारी (DPO)" },
+  col: { en: "Collector", mr: "Collector" }, // keep if unsure
+  ia:  { en: "Implementing Agency", mr: "कार्यान्वयन यंत्रणा (Implementing Agency)" },
+};
+
+const ROLE_COLOR = { ra:"var(--ra)", adpo:"var(--adpo)", dpo:"var(--dpo)", col:"var(--col)", ia:"var(--ia)" };
+
+function pick(obj){
+  if(!obj) return "";
+  return (LANG==="mr" && obj.mr) ? obj.mr : obj.en;
+}
+
+/* -------------------------
+   Flow-wise content (end-to-end)
+   (Unknown Marathi words kept in English as per your rule)
+-------------------------- */
+const FLOWS = [
+  {
+    id:"tapal",
+    title:{ en:"Tapal Management Flow", mr:"Tapal Management Flow (पत्र / Tapal)" },
+    desc:{
+      en:"Entry of Letter (Work Proposal) and review chain until conversion to Proposal.",
+      mr:"पत्र (Work Proposal) नोंदणी व Review chain पूर्ण करून Proposal मध्ये Convert होणे."
+    },
+    steps:[
+      {
+        id:"tapal_add_letter",
+        role:"ra",
+        title:{ en:"Add Letter (Work Proposal)", mr:"पत्र नोंदवा (Work Proposal)" },
+        brief:{ en:"Create inward Letter, upload scan, and submit.", mr:"पत्र नोंदवा, scan upload करा व submit करा." },
+        detail:{
+          en:"Create inward letter and route it for review.",
+          mr:"पत्र (inward) नोंदणी करून पुढील Review साठी route करा."
+        },
+        bullets:{
+          en:[
+            "Tapal Management → Add Letter.",
+            "Select Letter Type = Work Proposal.",
+            "Upload scanned copy and fill required fields.",
+            "Assign ADPO and Submit."
+          ],
+          mr:[
+            "Tapal Management → Add Letter.",
+            "Letter Type = Work Proposal निवडा.",
+            "Scanned copy upload करा व required fields भरा.",
+            "ADPO assign करा व Submit करा."
+          ]
+        }
+      },
+      {
+        id:"tapal_review_adpo",
+        role:"adpo",
+        title:{ en:"Review Letter (ADPO)", mr:"पत्र तपासणी (ADPO)" },
+        brief:{ en:"ADPO approves/rejects with remarks.", mr:"ADPO approve/reject करतात (remarks सह)." },
+        detail:{ en:"First-level review of letter.", mr:"पत्राची पहिली तपासणी." },
+        bullets:{
+          en:["Open assigned letters.","Verify details and attachments.","Approve/Reject with remarks."],
+          mr:["Assigned letters उघडा.","Details व attachments तपासा.","Approve/Reject (remarks सह)."]
+        }
+      },
+      {
+        id:"tapal_review_dpo",
+        role:"dpo",
+        title:{ en:"Review Letter (DPO) → Convert to Proposal", mr:"पत्र तपासणी (DPO) → Proposal मध्ये Convert" },
+        brief:{ en:"DPO final review; approval converts it into Proposal.", mr:"DPO final review; approve झाल्यावर Proposal मध्ये convert." },
+        detail:{ en:"Final-level review of letter.", mr:"पत्राची अंतिम तपासणी." },
+        bullets:{
+          en:["Open letter in DPO login.","Approve/Reject with remarks.","On approval, system converts Letter to Proposal."],
+          mr:["DPO login मध्ये पत्र उघडा.","Approve/Reject (remarks सह).","Approve झाल्यावर Letter → Proposal convert होते."]
+        }
+      },
+    ]
+  },
+
+  {
+    id:"proposal",
+    title:{ en:"Proposal Flow", mr:"Proposal Flow" },
+    desc:{
+      en:"Working with converted Proposal: view, edit, and proceed to add works.",
+      mr:"Convert झालेल्या Proposal वर काम: view/edit करून पुढे works जोडणे."
+    },
+    steps:[
+      {
+        id:"proposal_open",
+        role:"ra",
+        title:{ en:"Open Proposal", mr:"Proposal उघडा" },
+        brief:{ en:"Open the converted proposal in Work Management.", mr:"Work Management मध्ये Proposal उघडा." },
+        detail:{ en:"Proposal becomes available after DPO approves the letter.", mr:"DPO approve झाल्यावर Proposal उपलब्ध होतो." },
+        bullets:{
+          en:["Work Management → Proposals.","Open the proposal and verify header details.","Proceed to add works."],
+          mr:["Work Management → Proposals.","Proposal उघडून header details तपासा.","Works add करण्यासाठी पुढे जा."]
+        }
+      }
+    ]
+  },
+
+  {
+    id:"works_ecl",
+    title:{ en:"Proposed Works + ECL Flow", mr:"Proposed Works + ECL Flow" },
+    desc:{
+      en:"Add proposed works under proposal and complete ECL reviews until IA document upload.",
+      mr:"Proposal अंतर्गत proposed works जोडणे व ECL reviews पूर्ण करून IA documents upload stage."
+    },
+    steps:[
+      {
+        id:"works_add",
+        role:"ra",
+        title:{ en:"Add Proposed Works", mr:"Proposed Works जोडा" },
+        brief:{ en:"Add Works / Scheme works / Beneficiary works as applicable.", mr:"Works / Scheme works / Beneficiary works आवश्यकतेनुसार जोडा." },
+        detail:{ en:"Create works with required scheme/head/IA details.", mr:"Scheme/head/IA details सहित works तयार करा." },
+        bullets:{
+          en:[
+            "Open proposal → Add Works.",
+            "Select type: Works / Scheme works / Beneficiary works (as applicable).",
+            "Fill work details (scheme, heads, IA, documents, conditions).",
+            "Save to generate ECL."
+          ],
+          mr:[
+            "Proposal उघडा → Add Works.",
+            "Type निवडा: Works / Scheme works / Beneficiary works (as applicable).",
+            "Work details भरा (scheme, heads, IA, documents, conditions).",
+            "Save केल्यावर ECL generate होते."
+          ]
+        }
+      },
+      {
+        id:"ecl_adpo",
+        role:"adpo",
+        title:{ en:"ECL Review (ADPO)", mr:"ECL तपासणी (ADPO)" },
+        brief:{ en:"ADPO reviews ECL (bulk or single).", mr:"ADPO ECL तपासणी करतात (bulk/single)." },
+        detail:{ en:"First ECL review stage.", mr:"ECL ची पहिली तपासणी." },
+        bullets:{
+          en:["Open ECL review list.","Bulk review or single review.","Approve/Reject with remarks."],
+          mr:["ECL review list उघडा.","Bulk review किंवा single review.","Approve/Reject (remarks सह)."]
+        }
+      },
+      {
+        id:"ecl_dpo",
+        role:"dpo",
+        title:{ en:"ECL Review (DPO) — Final", mr:"ECL तपासणी (DPO) — अंतिम" },
+        brief:{ en:"DPO final ECL review; approval moves to IA documents pending.", mr:"DPO final ECL; approve झाल्यावर IA documents pending." },
+        detail:{ en:"Final ECL review stage.", mr:"ECL ची अंतिम तपासणी." },
+        bullets:{
+          en:["Open ECL in DPO login.","Approve/Reject.","If approved → status becomes Documents pending by IA."],
+          mr:["DPO login मध्ये ECL उघडा.","Approve/Reject.","Approve झाल्यावर → Documents pending by IA."]
+        }
+      },
+      {
+        id:"ia_upload_docs",
+        role:"ia",
+        title:{ en:"IA Upload Estimates & Documents", mr:"कार्यान्वयन यंत्रणा: Estimates & Documents Upload" },
+        brief:{ en:"Upload estimates/required documents and submit.", mr:"Estimates/required documents upload करून submit करा." },
+        detail:{ en:"IA completes documentation so RA/SA can verify and proceed to AA.", mr:"RA/SA verify करून AA कडे जाण्यासाठी IA documentation पूर्ण करते." },
+        bullets:{
+          en:["IA login → Documents pending by IA.","Upload estimates & required docs.","Submit for verification."],
+          mr:["IA login → Documents pending by IA.","Estimates व required docs upload करा.","Verification साठी Submit करा."]
+        }
+      }
+    ]
+  },
+
+  {
+    id:"aa",
+    title:{ en:"Administrative Approval (AA) Flow", mr:"प्रशासकीय मान्यता (Administrative Approval) Flow" },
+    desc:{
+      en:"RA/SA verifies documents and generates Administrative Approval; ADPO/DPO/Collector approvals follow.",
+      mr:"RA/SA documents verify करून प्रशासकीय मान्यता तयार करतात; पुढे ADPO/DPO/Collector approvals."
+    },
+    steps:[
+      {
+        id:"ra_verify_aa_amt",
+        role:"ra",
+        title:{ en:"Verify Docs + Enter AA Amount", mr:"Documents Verify + AA Amount भरा" },
+        brief:{ en:"RA/SA verifies IA documents and enters AA amount.", mr:"RA/SA IA documents verify करून AA amount भरतात." },
+        detail:{ en:"Completeness and correctness check before AA generation.", mr:"AA तयार करण्याआधी completeness व correctness तपासणी." },
+        bullets:{
+          en:["Open submitted IA documents.","Verify completeness/validity.","Approve and enter AA amount."],
+          mr:["IA ने submit केलेले documents उघडा.","Completeness/validity तपासा.","Approve करा व AA amount भरा."]
+        }
+      },
+      {
+        id:"aa_generate",
+        role:"ra",
+        title:{ en:"Generate Administrative Approval", mr:"प्रशासकीय मान्यता तयार करा (Administrative Approval)" },
+        brief:{ en:"Generate AA and submit into approvals.", mr:"AA तयार करून approvals साठी submit करा." },
+        detail:{ en:"AA goes through ADPO → DPO → Collector.", mr:"AA approvals: ADPO → DPO → Collector." },
+        bullets:{
+          en:["Click Generate Administrative Approval.","Preview and Submit.","Moves to ADPO review."],
+          mr:["Generate Administrative Approval क्लिक करा.","Preview करून Submit करा.","ADPO review कडे जाते."]
+        }
+      },
+      {
+        id:"aa_adpo",
+        role:"adpo",
+        title:{ en:"AA Review (ADPO)", mr:"AA तपासणी (ADPO)" },
+        brief:{ en:"ADPO reviews AA.", mr:"ADPO AA तपासणी करतात." },
+        detail:{ en:"ADPO stage approval/rejection.", mr:"ADPO स्तरावर approve/reject." },
+        bullets:{ en:["Review AA.","Approve/Reject with remarks."], mr:["AA तपासा.","Approve/Reject (remarks सह)."] }
+      },
+      {
+        id:"aa_dpo",
+        role:"dpo",
+        title:{ en:"AA Review (DPO)", mr:"AA तपासणी (DPO)" },
+        brief:{ en:"DPO reviews AA before Collector.", mr:"Collector आधी DPO AA तपासणी." },
+        detail:{ en:"DPO stage approval/rejection.", mr:"DPO स्तरावर approve/reject." },
+        bullets:{ en:["Review AA.","Approve/Reject with remarks."], mr:["AA तपासा.","Approve/Reject (remarks सह)."] }
+      },
+      {
+        id:"aa_col",
+        role:"col",
+        title:{ en:"AA Final Approval (Collector)", mr:"AA अंतिम मंजुरी (Collector)" },
+        brief:{ en:"Collector provides final approval.", mr:"Collector अंतिम मंजुरी देतात." },
+        detail:{ en:"After final AA, fund release can be generated.", mr:"अंतिम AA नंतर निधी वितरण तयार करता येते." },
+        bullets:{ en:["Open pending AA.","Approve (final) or reject."], mr:["Pending AA उघडा.","Final approve किंवा reject."] }
+      }
+    ]
+  },
+
+  {
+    id:"fund_release",
+    title:{ en:"Fund Release (FRO) Flow", mr:"निधी वितरण (Fund Release) Flow" },
+    desc:{
+      en:"Generate Fund Release Order after AA final approval and complete approval chain.",
+      mr:"AA अंतिम मंजुरी नंतर निधी वितरण (Fund Release Order) तयार करून approvals पूर्ण करणे."
+    },
+    steps:[
+      {
+        id:"fro_generate",
+        role:"ra",
+        title:{ en:"Generate Fund Release Order", mr:"निधी वितरण आदेश तयार करा (Fund Release Order)" },
+        brief:{ en:"RA/SA generates FRO and submits.", mr:"RA/SA FRO तयार करून submit करतात." },
+        detail:{ en:"Fund Release goes through ADPO → DPO → Collector.", mr:"Fund Release approvals: ADPO → DPO → Collector." },
+        bullets:{
+          en:["Open sanctioned work after AA approval.","Click Release Fund → generate FRO.","Submit for review chain."],
+          mr:["AA approve नंतर sanctioned work उघडा.","Release Fund क्लिक करून FRO तयार करा.","Review chain साठी Submit करा."]
+        }
+      },
+      {
+        id:"fro_adpo",
+        role:"adpo",
+        title:{ en:"FRO Review (ADPO)", mr:"FRO तपासणी (ADPO)" },
+        brief:{ en:"ADPO reviews fund release order.", mr:"ADPO निधी वितरण आदेश तपासतात." },
+        detail:{ en:"First review stage for fund release.", mr:"निधी वितरणाची पहिली तपासणी." },
+        bullets:{ en:["Review FRO.","Approve/Reject with remarks."], mr:["FRO तपासा.","Approve/Reject (remarks सह)."] }
+      },
+      {
+        id:"fro_dpo",
+        role:"dpo",
+        title:{ en:"FRO Review (DPO)", mr:"FRO तपासणी (DPO)" },
+        brief:{ en:"DPO reviews before Collector final.", mr:"Collector आधी DPO तपासणी." },
+        detail:{ en:"Second review stage for fund release.", mr:"निधी वितरणाची दुसरी तपासणी." },
+        bullets:{ en:["Review FRO.","Approve/Reject with remarks."], mr:["FRO तपासा.","Approve/Reject (remarks सह)."] }
+      },
+      {
+        id:"fro_col",
+        role:"col",
+        title:{ en:"FRO Final Approval (Collector)", mr:"FRO अंतिम मंजुरी (Collector)" },
+        brief:{ en:"Collector final approval of fund release.", mr:"Collector निधी वितरणाची अंतिम मंजुरी देतात." },
+        detail:{ en:"After final fund release, IA proceeds with execution.", mr:"अंतिम निधी वितरण नंतर IA execution सुरू करते." },
+        bullets:{ en:["Open pending FRO.","Approve (final) or reject."], mr:["Pending FRO उघडा.","Final approve किंवा reject."] }
+      }
+    ]
+  },
+
+  {
+    id:"ia_execution",
+    title:{ en:"IA Execution + Fund Demand/Return", mr:"कार्यान्वयन यंत्रणा: Execution + निधी मागणी/Return" },
+    desc:{
+      en:"Execution milestones and finance actions handled by Implementing Agency.",
+      mr:"कार्यान्वयन यंत्रणेची execution milestones व finance actions."
+    },
+    steps:[
+      {
+        id:"ia_execution_steps",
+        role:"ia",
+        title:{ en:"Execution Updates", mr:"Execution Updates" },
+        brief:{ en:"Tender → Work Order → Start Work → Completion → Expenditure", mr:"Tender → Work Order → Start Work → Completion → Expenditure" },
+        detail:{ en:"IA updates progress and completion details.", mr:"IA progress व completion details अपडेट करते." },
+        bullets:{
+          en:[
+            "Update tender status (Final TS / On tender / Work order awarded).",
+            "Upload work order details.",
+            "Start work (enter start date).",
+            "Physical completion + MB upload; submit expenditure (running/final)."
+          ],
+          mr:[
+            "Tender status update करा (Final TS / On tender / Work order awarded).",
+            "Work order details upload करा.",
+            "Start work (start date भरा).",
+            "Physical completion + MB upload; expenditure submit (running/final)."
+          ]
+        }
+      },
+      {
+        id:"ia_fund_demand",
+        role:"ia",
+        title:{ en:"Fund Demand (IA)", mr:"निधी मागणी (Fund Demand) — IA" },
+        brief:{ en:"Raise fund demand with demand letter and amounts.", mr:"Demand letter सह निधी मागणी करा." },
+        detail:{ en:"Demand is submitted for review and release process.", mr:"Review व release process साठी demand submit होते." },
+        bullets:{
+          en:[
+            "Upload demand letter.",
+            "Select work(s) and enter demand amount.",
+            "Submit for DPC review."
+          ],
+          mr:[
+            "Demand letter upload करा.",
+            "Work(s) निवडा व demand amount भरा.",
+            "DPC review साठी Submit करा."
+          ]
+        }
+      },
+      {
+        id:"ia_return_fund",
+        role:"ia",
+        title:{ en:"Return Fund (IA)", mr:"निधी परत (Return Fund) — IA" },
+        brief:{ en:"Return unused funds with return letter.", mr:"Unused निधी return letter सह परत करा." },
+        detail:{ en:"Returned funds go for review/closure updates.", mr:"Returned funds review/closure साठी जातात." },
+        bullets:{
+          en:[
+            "Upload return letter.",
+            "Enter return amount/date and submit.",
+            "Proceed with closure as applicable."
+          ],
+          mr:[
+            "Return letter upload करा.",
+            "Return amount/date भरा व submit करा.",
+            "Applicable असल्यास closure करा."
+          ]
+        }
+      }
+    ]
+  }
+];
+
+/* -------------------------
+   UI labels EN/MR
+-------------------------- */
+const UI = {
+  appTitle: { en:"iPAS Trainer", mr:"iPAS Trainer" },
+  appSub: { en:"Flow-wise training: Tapal → Proposal → ECL → Administrative Approval → Fund Release → Execution",
+            mr:"Flow-wise training: Tapal → Proposal → ECL → प्रशासकीय मान्यता → निधी वितरण → Execution" },
+  timelineHead:{ en:"Flow steps", mr:"Flow steps" },
+  timelineSub:{ en:"Click a step to view training instructions", mr:"Training instructions पाहण्यासाठी step वर क्लिक करा" },
+  detailsHead:{ en:"Details", mr:"तपशील" },
+  detailsSub:{ en:"Training points", mr:"Training points" },
+  selectStep:{ en:"Select a step", mr:"Step निवडा" },
+  selectStepDesc:{ en:"Click a step from the left to see instructions.", mr:"Instructions पाहण्यासाठी डावीकडील step वर क्लिक करा." },
+  searchPh:{ en:"Search steps...", mr:"Steps शोधा..." },
+  reset:{ en:"Reset", mr:"Reset" },
+  tip:{ en:"Tip: Use search to find “ECL”, “Administrative Approval / प्रशासकीय मान्यता”, “Fund Release / निधी वितरण”, etc.",
+         mr:"Tip: “ECL”, “प्रशासकीय मान्यता (Administrative Approval)”, “निधी वितरण (Fund Release)” इ. शोधण्यासाठी Search वापरा." },
+
+  legRA:{ en:"RA/SA", mr:"RA/SA" },
+  legADPO:{ en:"ADPO", mr:"ADPO" },
+  legDPO:{ en:"DPO", mr:"DPO" },
+  legCOL:{ en:"Collector", mr:"Collector" },
+  legIA:{ en:"Implementing Agency", mr:"कार्यान्वयन यंत्रणा" },
+};
+
+/* -------------------------
+   Render
+-------------------------- */
+const flowListEl = document.getElementById("flowList");
+const flowTitleEl = document.getElementById("flowTitle");
+const flowDescEl = document.getElementById("flowDesc");
+
+const stepListEl = document.getElementById("stepList");
+const dTitleEl = document.getElementById("dTitle");
+const dDescEl = document.getElementById("dDesc");
+const dStepsEl = document.getElementById("dSteps");
+const dRolePill = document.getElementById("dRolePill");
+const dRoleDot = document.getElementById("dRoleDot");
+const dRoleText = document.getElementById("dRoleText");
+
+const langSel = document.getElementById("langSel");
+const searchEl = document.getElementById("search");
+const resetBtn = document.getElementById("resetBtn");
+
+function setUILabels(){
+  document.getElementById("appTitle").textContent = pick(UI.appTitle);
+  document.getElementById("appSub").textContent = pick(UI.appSub);
+
+  document.getElementById("timelineHead").textContent = pick(UI.timelineHead);
+  document.getElementById("timelineSub").textContent = pick(UI.timelineSub);
+  document.getElementById("detailsHead").textContent = pick(UI.detailsHead);
+  document.getElementById("detailsSub").textContent = pick(UI.detailsSub);
+
+  document.getElementById("legRA").textContent = pick(UI.legRA);
+  document.getElementById("legADPO").textContent = pick(UI.legADPO);
+  document.getElementById("legDPO").textContent = pick(UI.legDPO);
+  document.getElementById("legCOL").textContent = pick(UI.legCOL);
+  document.getElementById("legIA").textContent = pick(UI.legIA);
+
+  searchEl.placeholder = pick(UI.searchPh);
+  resetBtn.textContent = pick(UI.reset);
+  document.getElementById("hintBox").textContent = pick(UI.tip);
+
+  // Details placeholders (only if nothing selected)
+  if(!STATE.activeStepId){
+    dTitleEl.textContent = pick(UI.selectStep);
+    dDescEl.textContent = pick(UI.selectStepDesc);
+  }
+}
+
+function roleLabel(roleKey){
+  return pick(ROLE[roleKey] || {en:roleKey, mr:roleKey});
+}
+
+function roleClass(roleKey){
+  return "role-" + roleKey;
+}
+
+function roleDotColor(roleKey){
+  return ROLE_COLOR[roleKey] || "#94a3b8";
+}
+
+const STATE = {
+  activeFlowId: FLOWS[0].id,
+  activeStepId: null,
+};
+
+function renderFlows(){
+  flowListEl.innerHTML = "";
+  FLOWS.forEach(f=>{
+    const item = document.createElement("div");
+    item.className = "flowItem" + (f.id===STATE.activeFlowId ? " active" : "");
+    item.innerHTML = `
+      <h3>${pick(f.title)}</h3>
+      <p>${pick(f.desc)}</p>
+    `;
+    item.addEventListener("click", ()=>{
+      STATE.activeFlowId = f.id;
+      STATE.activeStepId = null;
+      renderAll();
+    });
+    flowListEl.appendChild(item);
+  });
+}
+
+function renderTimeline(){
+  const flow = FLOWS.find(x=>x.id===STATE.activeFlowId);
+  if(!flow) return;
+
+  flowTitleEl.textContent = pick(flow.title);
+  flowDescEl.textContent = pick(flow.desc);
+
+  const q = (searchEl.value || "").trim().toLowerCase();
+
+  stepListEl.innerHTML = "";
+  flow.steps.forEach((s, idx)=>{
+    const text = (pick(s.title) + " " + pick(s.brief) + " " + roleLabel(s.role)).toLowerCase();
+    const match = !q || text.includes(q);
+
+    const wrap = document.createElement("div");
+    wrap.className = "step";
+
+    const node = document.createElement("div");
+    node.className = "node " + roleClass(s.role)
+      + (STATE.activeStepId===s.id ? " active" : "")
+      + (!match ? " dim" : "");
+
+    node.innerHTML = `
+      <div class="nodeTop">
+        <h3>${pick(s.title)}</h3>
+        <span class="badge">${roleLabel(s.role)}</span>
+      </div>
+      <small>${pick(s.brief)}</small>
+    `;
+
+    const pin = document.createElement("div");
+    pin.className = "dotPin " + roleClass(s.role);
+
+    wrap.appendChild(pin);
+    wrap.appendChild(node);
+
+    node.addEventListener("click", ()=>{
+      STATE.activeStepId = s.id;
+      renderDetails();
+      renderTimeline(); // refresh active highlight
+    });
+
+    stepListEl.appendChild(wrap);
+  });
+}
+
+function renderDetails(){
+  const flow = FLOWS.find(x=>x.id===STATE.activeFlowId);
+  const step = flow?.steps.find(x=>x.id===STATE.activeStepId);
+
+  if(!step){
+    dTitleEl.textContent = pick(UI.selectStep);
+    dDescEl.textContent = pick(UI.selectStepDesc);
+    dStepsEl.innerHTML = "";
+    dRolePill.style.display = "none";
+    return;
+  }
+
+  dTitleEl.textContent = pick(step.title);
+  dDescEl.textContent = pick(step.detail);
+  dStepsEl.innerHTML = (pick(step.bullets) ? pick(step.bullets).map(x=>`<li>${x}</li>`).join("") : "");
+
+  dRolePill.style.display = "inline-flex";
+  dRoleDot.style.background = roleDotColor(step.role);
+  dRoleText.textContent = roleLabel(step.role);
+}
+
+function renderAll(){
+  renderFlows();
+  renderTimeline();
+  renderDetails();
+  setUILabels();
+}
+
+/* -------------------------
+   Events
+-------------------------- */
+langSel.addEventListener("change", ()=>{
+  LANG = langSel.value;
+  renderAll();
+});
+
+searchEl.addEventListener("input", ()=>{
+  renderTimeline();
+});
+
+resetBtn.addEventListener("click", ()=>{
+  searchEl.value = "";
+  STATE.activeStepId = null;
+  renderAll();
+});
+
+/* init */
+renderAll();
+</script>
+</body>
+</html>
